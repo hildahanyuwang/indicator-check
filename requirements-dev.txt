@@ -1,0 +1,5 @@
+# Optional: the browser acceptance pass.
+#   python -m pip install -r requirements-dev.txt
+#   python -m playwright install chromium
+#   python -m unittest tests.test_browser_walkthrough -v
+playwright==1.64.0

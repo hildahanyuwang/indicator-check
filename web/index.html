@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicator Check — does this series support the sentence?</title>
+<meta name="description" content="A check between finding a development indicator and publishing a claim about it. Independent prototype using the World Bank Indicators API.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the check</a>
+
+<header class="masthead">
+  <h1>Indicator Check</h1>
+  <p class="standfirst">
+    You found a series that looks right. Before you quote it: does it measure
+    what your sentence claims?
+  </p>
+  <p class="provenance" id="snapshot-line" role="status">Loading snapshot…</p>
+</header>
+
+<main id="main" class="layout">
+  <div class="column-main">
+
+    <section class="panel" aria-labelledby="ask-heading">
+      <h2 id="ask-heading">Your question</h2>
+      <form id="ask-form">
+        <label class="field-label" for="question">Ask about two of the loaded economies</label>
+        <input id="question" name="question" type="text" autocomplete="off" spellcheck="false"
+               value="Which country had more road traffic deaths, India or Thailand?">
+        <div class="actions">
+          <button type="submit" class="primary" id="check-button">Check this question</button>
+          <button type="button" class="quiet" id="reset-button">Reset</button>
+        </div>
+      </form>
+
+      <h3 class="examples-heading" id="examples-heading">Or try one of these</h3>
+      <ul class="examples" id="examples" aria-labelledby="examples-heading"></ul>
+
+      <details class="manual" id="manual">
+        <summary>Set the request manually</summary>
+        <p class="hint">Use this when the question cannot be parsed. Text parsing here is
+          keyword matching over two series, not a language model.</p>
+        <div class="manual-grid">
+          <p class="manual-field">
+            <label for="m-code">Indicator</label>
+            <select id="m-code"></select>
+          </p>
+          <p class="manual-field">
+            <label for="m-unit">Measure your sentence needs</label>
+            <select id="m-unit"></select>
+          </p>
+          <p class="manual-field">
+            <label for="m-a">First economy</label>
+            <select id="m-a"></select>
+          </p>
+          <p class="manual-field">
+            <label for="m-b">Second economy</label>
+            <select id="m-b"></select>
+          </p>
+          <p class="manual-field">
+            <label for="m-year">Year</label>
+            <select id="m-year"></select>
+          </p>
+          <p class="manual-field">
+            <label for="m-snapshot">Snapshot</label>
+            <select id="m-snapshot"></select>
+          </p>
+        </div>
+        <button type="button" class="primary" id="manual-run">Run this request</button>
+      </details>
+    </section>
+
+    <section id="stale" class="panel notice-stale" hidden role="status">
+      <p><strong>Inputs changed.</strong> The previous result, its approval and its
+         export were cleared. Run the check again.</p>
+    </section>
+
+    <section id="decision" class="panel" aria-labelledby="decision-heading" aria-live="polite" hidden>
+      <h2 id="decision-heading">Decision</h2>
+      <p class="status-row"><span id="status-chip" class="chip"></span><span id="status-note" class="status-note"></span></p>
+      <p id="decision-headline" class="headline"></p>
+      <p id="decision-detail" class="detail"></p>
+      <p id="decision-next" class="next-step"></p>
+      <div id="choices" class="choices" hidden></div>
+      <div id="keep-original" class="keep-original" hidden></div>
+      <ul id="limits" class="limits" hidden></ul>
+      <ul id="warnings" class="warnings" hidden></ul>
+      <dl class="question-trace" id="question-trace" hidden>
+        <dt>Question as asked</dt><dd id="q-original"></dd>
+        <dt>Question now being checked</dt><dd id="q-current"></dd>
+      </dl>
+    </section>
+
+    <section id="comparison" class="panel" aria-labelledby="comparison-heading" hidden>
+      <h2 id="comparison-heading">The comparison</h2>
+      <p id="comparison-summary" class="comparison-summary"></p>
+      <table class="values">
+        <caption id="values-caption"></caption>
+        <thead>
+          <tr><th scope="col">Economy</th><th scope="col">Value</th><th scope="col">Unit</th>
+              <th scope="col">Year</th><th scope="col">Trace</th></tr>
+        </thead>
+        <tbody id="values-body"></tbody>
+      </table>
+      <p class="source-line" id="source-line"></p>
+    </section>
+
+    <section id="coverage" class="panel" aria-labelledby="coverage-heading" hidden>
+      <h2 id="coverage-heading">Which years exist</h2>
+      <p id="coverage-intro" class="hint"></p>
+      <div class="grid-scroll">
+        <table class="coverage-table">
+          <caption id="coverage-caption"></caption>
+          <thead><tr id="coverage-head"></tr></thead>
+          <tbody id="coverage-body"></tbody>
+        </table>
+      </div>
+      <ul class="legend">
+        <li><span class="cell-key present" aria-hidden="true">●</span> value reported</li>
+        <li><span class="cell-key missing" aria-hidden="true">·</span> no observation, which is not zero</li>
+        <li><span class="cell-key flagged" aria-hidden="true">▲</span> flagged by the provider, excluded</li>
+      </ul>
+      <p class="hint" id="eligible-line"></p>
+    </section>
+  </div>
+
+  <aside class="column-aside" aria-labelledby="evidence-heading">
+    <section class="panel sticky">
+      <h2 id="evidence-heading">Evidence</h2>
+      <p id="evidence-placeholder" class="hint">Run a check to see what the result rests on.</p>
+
+      <div id="evidence-body" hidden>
+        <dl class="meta" id="evidence-meta"></dl>
+
+        <div class="export">
+          <button type="button" class="primary" id="copy-button" disabled>Copy the sentence</button>
+          <p class="hint" id="copy-hint"></p>
+          <button type="button" class="secondary" id="download-button" disabled>Download evidence JSON</button>
+          <p class="hint" id="download-hint"></p>
+        </div>
+
+        <details class="diagnostics" id="diagnostics">
+          <summary>View evidence</summary>
+          <div id="diagnostics-body"></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="trace-panel" hidden aria-labelledby="trace-heading">
+      <h2 id="trace-heading">Trace for one number</h2>
+      <div id="trace-body"></div>
+      <button type="button" class="quiet" id="trace-close">Close trace</button>
+    </section>
+  </aside>
+</main>
+
+<footer class="colophon">
+  <p>
+    Independent prototype. Not affiliated with, endorsed by, or connected to the
+    World Bank Group. Data retrieved from the public World Bank Indicators API
+    (World Development Indicators, source 2). The original provider of each
+    series is credited in the evidence export. Check each series' own terms
+    before redistributing it.
+  </p>
+  <p>
+    <a href="/method.html">How this check works</a> ·
+    <a href="/series/SH.STA.TRAF.P5.html">Road traffic mortality series</a> ·
+    <a href="/series/SP.POP.TOTL.html">Population series</a>
+  </p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

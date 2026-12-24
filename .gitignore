@@ -1,0 +1,25 @@
+# Retrieved data is not committed. Each series carries its own provider and
+# reuse conditions, and redistribution here is not established. Rebuild with
+# `python -m pipeline.refresh`; the synthetic fixture is generated, not stored.
+snapshots/
+
+# Generated from a snapshot, so they contain retrieved values.
+web/series/
+web/method.html
+
+# Build output: database, screenshots, downloaded evidence from test runs.
+build/
+
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-journal
+.venv/
+venv/
+.env
+*.log
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
