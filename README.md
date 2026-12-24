@@ -37,6 +37,47 @@ misaligned-coverage, flagged-row and zero-is-not-missing cases are demonstrated
 on a clearly labelled synthetic snapshot that cannot produce a quotable
 sentence.
 
+## Screenshots
+
+The question asks for a count. The series reports a rate. Nothing is shown
+until that is settled.
+
+![The check stops at CLARIFY and explains that the series measures deaths per
+100,000 people while the question asks for a count, offering to compare rates
+instead or keep the original question.](docs/screenshots/01-measure-mismatch.png)
+
+Keeping the original question produces no figure, only what answering it would
+take.
+
+![Keeping the question as asked lists the evidence that would be needed and
+states that multiplying the rate by population is not
+offered.](docs/screenshots/02-keep-my-question.png)
+
+Corrected, the comparison resolves, with every year the snapshot searched shown
+underneath it.
+
+![Both values for 2019 with their unit and provider, above a coverage grid
+marking reported, missing and provider-flagged
+years.](docs/screenshots/03-ready-comparison.png)
+
+Any number opens its own provenance.
+
+![The trace panel showing the evidence ID, observation, definition, unit basis,
+provider, footnote state, snapshot and the transformations applied to the
+number.](docs/screenshots/04-evidence-trace.png)
+
+A question this data cannot answer is refused, with the reason.
+
+![A question about which roads in Maharashtra need a lower speed limit is
+blocked, explaining that a national annual figure contains no location
+detail.](docs/screenshots/05-refusal.png)
+
+At 390px the decision and its correction control stay near the top.
+
+![The same check on a phone viewport.](docs/screenshots/06-phone.png)
+
+Regenerate these with `python tools/make_screenshots.py`.
+
 ## Run it from a clean directory
 
 Python 3.11+ only. **The core has no third-party dependencies.** Built and
@@ -57,11 +98,18 @@ Optional extras, each with its own file and neither needed for the above:
 
 ```bash
 python -m pip install -r requirements-mcp.txt   # stdio MCP server
-python -m mcp_server.server
+python -m mcp_server.server                     # speaks JSON-RPC on stdin/stdout
+python -m mcp_server.demo_client --compare-web  # drive it by hand and diff it against the UI
 
 python -m pip install -r requirements-dev.txt   # browser acceptance pass
 python -m playwright install chromium
+python tools/make_screenshots.py                # regenerate the images above
 ```
+
+`demo_client` spawns the server as a subprocess, calls all three tools through
+the MCP client SDK, and with `--compare-web` posts the identical request to the
+running interface and reports field by field whether the two agree. It is the
+readable version of the round-trip test.
 
 ### Refresh, and reverting a bad one
 
