@@ -6,6 +6,8 @@ change that breaks the pipeline breaks these too.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import shutil
 import tempfile
@@ -189,6 +191,8 @@ class MeasureCorrection(TempDb):
 
 
 class EvidenceExport(TempDb):
+    QUESTION = "Which country had more road traffic deaths, India or Thailand?"
+
     def test_a_ready_export_carries_everything_needed_to_recheck_it(self):
         export = service.evidence_export(self.assess())
         self.assertEqual(export["export_kind"], "citation_evidence")
@@ -212,6 +216,23 @@ class EvidenceExport(TempDb):
         self.assertIsNone(export["citation"])
         self.assertIn("not a statement about the world", export["not_a_published_claim"])
         self.assertEqual(export["values"], [])
+
+    def test_the_export_shows_the_original_reading_beside_the_corrected_one(self):
+        first = service.assess(self.conn, "S1", question=self.QUESTION)
+        self.assertEqual(first["reason"], "confirm_measure")
+        corrected = service.assess(
+            self.conn, "S1",
+            request=first["alternatives"][0]["request"], question=self.QUESTION,
+        )
+        corrected["revisions"] = [
+            {"field": "unit", "from": DEATHS_COUNT, "to": DEATHS_PER_100K, "chosen_by": "user"}
+        ]
+        export = service.evidence_export(corrected)
+        self.assertEqual(export["original_request"]["question"], self.QUESTION)
+        self.assertEqual(export["original_request"]["parsed"]["unit"], DEATHS_COUNT)
+        self.assertEqual(export["normalized_request"]["unit"], DEATHS_PER_100K)
+        self.assertEqual(export["revisions"][0]["from"], DEATHS_COUNT)
+        self.assertTrue(export["quotable"])
 
     def test_revisions_are_recorded_in_the_export(self):
         assessment = self.assess()
@@ -312,6 +333,12 @@ class SnapshotSurvivesAFailedRefresh(unittest.TestCase):
     """A broken fetch must leave the last good snapshot in place and current."""
 
     def setUp(self):
+        # refresh_real reports progress on stdout. Swallow it so a failing
+        # assertion is the only thing a test run prints.
+        quiet = contextlib.redirect_stdout(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, True)
         patches = {

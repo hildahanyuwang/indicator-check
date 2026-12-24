@@ -168,12 +168,12 @@ definition is detected rather than silently compared across.
 | `test_policy_baseline.py` | 18 | nothing — **carried over from the project seed, bodies unchanged** |
 | `test_intent.py` | 19 | nothing |
 | `test_fetch_and_normalize.py` | 31 | nothing |
-| `test_integration.py` | 26 | nothing |
+| `test_integration.py` | 27 | nothing |
 | `test_mcp_roundtrip.py` | 8 | `requirements-mcp.txt` |
-| `test_browser_walkthrough.py` | 12 | `requirements-dev.txt` + Chromium + a loaded snapshot |
-| **Total** | **114** | |
+| `test_browser_walkthrough.py` | 13 | `requirements-dev.txt` + Chromium + a loaded snapshot |
+| **Total** | **116** | |
 
-The 18 baseline cases are the contract that had to keep working; 96 were written
+The 18 baseline cases are the contract that had to keep working; 98 were written
 for this repository. The suites skip rather than fail when an optional
 dependency is absent.
 

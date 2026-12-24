@@ -334,6 +334,15 @@ def assess(
             }
         request = parsed.to_request()
 
+    # When the caller supplies a request and the question it came from — the
+    # correction flow does exactly that — the question is still parsed, purely
+    # so the export can show what the original wording resolved to. It takes no
+    # part in the decision, and its limits are not borrowed for a request the
+    # user has since revised.
+    original_parse = parsed
+    if parsed is None and question:
+        original_parse = intent_mod.parse(question, cat)
+
     code = request.get("code")
     indicator = next((c for c in cat if c["code"] == code), None)
     countries = request.get("countries") or []
@@ -349,7 +358,8 @@ def assess(
         "reason": decision.get("reason"),
         "request": request,
         "original_question": question,
-        "intent": parsed.to_json() if parsed else None,
+        "intent": original_parse.to_json() if original_parse else None,
+        "intent_decided_the_request": parsed is not None,
         "indicator": indicator,
         "snapshot": _snapshot_public(snap),
         "ruleset_version": RULESET_VERSION,

@@ -105,9 +105,11 @@ a:hover { color: #123a76; }
 
 .column-main, .column-aside { min-width: 0; display: grid; gap: 1.25rem; align-content: start; }
 
-@media (min-width: 60rem) {
-  .sticky { position: sticky; top: 1.25rem; }
-}
+/* The evidence panel was sticky. A sticky grid item's containing block is the
+   whole grid, not its own row, so once the trace panel opened beneath it the
+   pinned panel slid down over it. Normal flow instead: the aside is already
+   beside the main column, and a trace you cannot read is worse than one you
+   have to scroll to. */
 
 .panel {
   background: var(--panel);

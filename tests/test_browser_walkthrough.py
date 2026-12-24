@@ -103,6 +103,28 @@ class BrowserWalkthrough(unittest.TestCase):
         self.assertIn("reviewed_definition_map", trace)
         self.shot(page, "03-trace")
 
+    def test_the_trace_panel_is_not_covered_by_the_evidence_panel(self):
+        page = self.page(DESKTOP)
+        page.click("#check-button")
+        page.wait_for_selector("#decision:not([hidden])")
+        page.click("#choices button.primary")
+        page.wait_for_selector("#comparison:not([hidden])")
+        page.click("#values-body button.trace-link")
+        page.wait_for_selector("#trace-body dl")
+
+        for scroll in (0, 600, 1200):
+            page.evaluate(f"window.scrollTo(0, {scroll})")
+            page.wait_for_timeout(120)
+            overlap = page.evaluate(
+                "() => { const a = document.getElementById('evidence-heading').closest('.panel');"
+                " const b = document.getElementById('trace-panel');"
+                " return Math.round(a.getBoundingClientRect().bottom"
+                "                 - b.getBoundingClientRect().top); }"
+            )
+            self.assertLessEqual(
+                overlap, 0, f"evidence panel covers the trace panel by {overlap}px at scroll {scroll}"
+            )
+
     def test_keep_my_question_shows_no_number(self):
         page = self.page(DESKTOP)
         page.click("#check-button")
